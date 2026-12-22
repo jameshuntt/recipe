@@ -10,7 +10,7 @@ use std::{collections::HashMap, sync::LazyLock};
 
 // This lives in "Static" memory. It is NOT on the stack.
 // It is only initialized the very first time someone touches it.
-pub static GLOBAL_REGISTRY: LazyLock<ParserRegistry> = LazyLock::new(|| ParserRegistry::new());
+pub static GLOBAL_REGISTRY: LazyLock<ParserRegistry> = LazyLock::new(ParserRegistry::new);
 
 /// A specialized utility for quick IPv4 string reconstruction.
 ///

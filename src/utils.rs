@@ -4,7 +4,16 @@ pub fn hex_to_bytes(hex: &str) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
 }
 
 /// A high-performance swizzle that maps raw bytes directly
-/// /// to a numeric type using a custom index map.
+/// to a numeric type using a custom index map.
+///
+/// # Safety
+///
+/// There is nothing a caller has to uphold: every index of `pattern` is checked against
+/// `data`. The function stays `unsafe` because it was published that way.
+///
+/// # Panics
+///
+/// If an index of `pattern` is past the end of `data`.
 pub unsafe fn fast_swizzle_u32(data: &[u8], pattern: [usize; 4]) -> u32 {
     let mut buffer = 0u32;
     let ptr = &mut buffer as *mut u32 as *mut u8;

@@ -20,6 +20,13 @@ pub struct RecipeBuilder {
     current_entry: Option<Entry>,
 }
 
+impl Default for RecipeBuilder {
+    /// The same as [`new`](Self::new).
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RecipeBuilder {
     /// Initializes a blank protocol template.
     ///

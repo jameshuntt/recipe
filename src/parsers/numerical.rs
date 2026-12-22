@@ -42,7 +42,6 @@ mod tests {
     use crate::{
         config::Endianness,
         error::RecipeError,
-        impl_simple_parser,
         ingredient::Ingredient,
         ingredient_value::IngredientValue,
         traits::IngredientParser,

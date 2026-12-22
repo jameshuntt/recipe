@@ -81,7 +81,7 @@ mod tests {
 
     #[test]
     fn test_struct_parser_recursive_nesting() {
-        let parser = StructParser::default();
+        let parser = StructParser;
 
         // 1. Define Child Ingredients
         let child1 = Ingredient {
@@ -162,7 +162,7 @@ mod tests {
 
     #[test]
     fn test_struct_missing_children_error() {
-        let parser = StructParser::default();
+        let parser = StructParser;
         let invalid_struct = Ingredient {
             name: "broken".to_string(),
             format: "struct".to_string(),
