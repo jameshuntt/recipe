@@ -27,16 +27,22 @@ fn group(name: &str, offset: usize, length: usize, children: Vec<Ingredient>) ->
 }
 
 fn at<'v>(value: &'v V, path: &[&str]) -> &'v V {
-    path.iter().fold(value, |v, name| match name.parse::<usize>() {
-        Ok(i) => &v.as_array().unwrap()[i],
-        Err(_) => &v.as_struct().unwrap()[*name],
-    })
+    path.iter()
+        .fold(value, |v, name| match name.parse::<usize>() {
+            Ok(i) => &v.as_array().unwrap()[i],
+            Err(_) => &v.as_struct().unwrap()[*name],
+        })
 }
 
 #[test]
 fn a_struct_after_another_field_reads_its_own_bytes() {
     let pair = vec![leaf("a", "u8", 0, 1), leaf("b", "u8", 1, 1)];
-    let all = group("all", 0, 3, vec![leaf("first", "u8", 0, 1), group("pair", 1, 2, pair)]);
+    let all = group(
+        "all",
+        0,
+        3,
+        vec![leaf("first", "u8", 0, 1), group("pair", 1, 2, pair)],
+    );
     let value = all.parse(&[9, 1, 2]).unwrap();
     assert_eq!(at(&value, &["first"]), &V::U8(9));
     assert_eq!(at(&value, &["pair", "a"]), &V::U8(1));
@@ -46,7 +52,10 @@ fn a_struct_after_another_field_reads_its_own_bytes() {
 /// The bytes are their own positions, so every value says where it was read.
 #[test]
 fn offsets_add_up_through_structs_and_arrays() {
-    let element = vec![leaf("x", "u8", 0, 1), group("in", 1, 2, vec![leaf("y", "u16", 0, 2)])];
+    let element = vec![
+        leaf("x", "u8", 0, 1),
+        group("in", 1, 2, vec![leaf("y", "u16", 0, 2)]),
+    ];
     let mut items = leaf("items", "array", 2, 6);
     (items.child_size, items.num_elements) = (Some(3), Some(2));
     items.children = Some(element);

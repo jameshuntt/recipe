@@ -34,6 +34,9 @@ pub mod parser_registry;
 
 pub mod parsers;
 
+#[cfg(feature = "composite")]
+pub mod loss;
+
 pub mod safe_slice;
 
 
