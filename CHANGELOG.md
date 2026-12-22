@@ -28,9 +28,9 @@ no published crate that depends on this one has either.
 
 ### proof
 
-- `cargo test`: the tests of 0.1.5 without the 4 that hold on to the old offsets, and 5 in tests/nested_struct_offsets.rs, 7 in losses.rs and 3 in offsets_reference.rs. four of the five offset tests fail on 0.1.
+- `cargo test`: the tests of 0.1.5 without the 4 that hold on to the old offsets, and 5 in tests/nested_struct_offsets.rs, 7 in losses.rs, 3 in offsets_reference.rs and one in the documentation. four of the five offset tests fail on 0.1.
 - offsets_reference.rs reads 3,771 nested declarations, each on every length of input from 0 to 9, a second time with code of its own, and compares.
-- a crate with declarations written for 0.1.4 passes its 4 tests with 0.1.4 and 0.1.5. with 0.2.0 it compiles, and 3 of the 4 fail: one with other values and no error, two with `OutOfBounds` or other values. that is why this is not 0.1.6.
+- a crate with declarations written for 0.1.4 passes its 4 tests with 0.1.4 and 0.1.5. with 0.2.0 it compiles, and 3 of the 4 fail: two read other values without an error, one is `OutOfBounds`. that is why this is not 0.1.6.
 
 ## 0.1.5 (unreleased)
 
