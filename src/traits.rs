@@ -39,24 +39,8 @@ pub trait CalculateBounds {
         data: &[u8],
         ingredient: &Ingredient,
     ) -> Result<(usize, usize), RecipeError> {
-        let start = ingredient.offset.0;
-
-        // JURISDICTIONAL CLAMPING:
-        // We take the requested length but never exceed the hard maximum
-        // allowed by the Blueprint.
-        let end = start
-            + ingredient
-                .length
-                .0
-                .min(ingredient.max_length.unwrap_or(Length(usize::MAX)).0);
-
-        // BOUNDARY ENFORCEMENT:
-        // Final sanity check. If the 'end' jurisdiction falls outside
-        // the physical slice, we throw a Spatial Violation (OutOfBounds).
-        if end > data.len() {
-            return Err(RecipeError::OutOfBounds);
-        }
-        Ok((start, end))
+        // One calculation for the trait and for the function of the same name.
+        crate::parsers::calculate_bounds(data, ingredient)
     }
 }
 

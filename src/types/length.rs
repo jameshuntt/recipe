@@ -43,7 +43,7 @@ impl Length {
     /// This is used during the "Recipe Planning" stage to account for alignment,
     /// footers, or bit-stuffing requirements in specialized protocols.
     pub fn padded(&self, pad: usize) -> Self {
-        Length(self.0 + pad)
+        Length(self.0.saturating_add(pad))
     }
 }
 

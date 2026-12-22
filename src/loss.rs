@@ -149,7 +149,11 @@ impl Account {
                         start.saturating_add(i.saturating_mul(stride)),
                         format!("{path}[{i}]"),
                     );
-                    self.region(at..at.saturating_add(stride), &path);
+                    let end = at.saturating_add(stride);
+                    if end > data.len() {
+                        return Err(RecipeError::OutOfBounds);
+                    }
+                    self.region(at..end, &path);
                     self.parts(data, at, children, &path)?;
                 }
                 Ok(())

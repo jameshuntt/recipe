@@ -25,8 +25,8 @@ impl Offset {
     /// This method allows the `RECIPE` engine to pre-verify alignment before
     /// attempting a zero-copy cast, avoiding bus errors or performance penalties.
     pub fn aligned(&self, align: usize) -> bool {
-        // Deterministic check for memory alignment.
-        self.0 % align == 0
+        // Deterministic check for memory alignment. Nothing is aligned to 0.
+        align != 0 && self.0 % align == 0
     }
 }
 

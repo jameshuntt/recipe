@@ -1,5 +1,11 @@
+#[cfg(feature = "unsigned")]
 macro_rules! impl_swizzle_parser {
     ($name:ident, $type:ty, $variant:path) => {
+        /// A number whose bytes are in an order of their own.
+        ///
+        /// Byte `i` of the number in memory is byte `pattern[i]` of the field. Entries
+        /// beyond the width of the number, and those that name such a byte, are ignored;
+        /// one that names a byte the field does not have is `InvalidLength`.
         pub struct $name {
             pub name: String,
             pub pattern: Vec<usize>, // e.g., [1, 0, 3, 2]
@@ -11,30 +17,27 @@ macro_rules! impl_swizzle_parser {
                 data: &[u8],
                 ingredient: &$crate::ingredient::Ingredient,
             ) -> Result<$crate::ingredient_value::IngredientValue, $crate::error::RecipeError> {
-                let size = std::mem::size_of::<$type>();
+                const SIZE: usize = std::mem::size_of::<$type>();
                 let (start, end) = $crate::parsers::calculate_bounds(data, ingredient)?;
                 let slice = &data[start..end];
 
-                // Safety: We've already validated the slice length via calculate_bounds.
-                // We now manually map the bytes based on the user's custom pattern.
-                let mut val: $type = 0;
-                unsafe {
-                    let val_ptr = &mut val as *mut $type as *mut u8;
-                    for (i, &byte_idx) in self.pattern.iter().enumerate() {
-                        // Ensure the pattern doesn't point outside the size of the type
-                        if i < size && byte_idx < size {
-                            *val_ptr.add(i) = *slice.get_unchecked(byte_idx);
-                        }
+                let mut bytes = [0u8; SIZE];
+                for (to, &from) in bytes.iter_mut().zip(&self.pattern) {
+                    if from < SIZE {
+                        *to = *slice
+                            .get(from)
+                            .ok_or($crate::error::RecipeError::InvalidLength)?;
                     }
                 }
 
-                Ok($variant(val))
+                Ok($variant(<$type>::from_ne_bytes(bytes)))
             }
         }
     };
 }
 
 // Example usage for a "Middle-Endian" 32-bit integer:
+#[cfg(feature = "unsigned")]
 impl_swizzle_parser!(
     U32SwizzleParser,
     u32,
@@ -122,8 +125,9 @@ macro_rules! start_end_from_ingredient {
         let start = $ingredient.offset.0;
 
         // The terminal boundary, calculated by extending the start by the
-        // intended spatial extent (length).
-        let end = start + $ingredient.length.0;
+        // intended spatial extent (length). No data reaches as far as `usize::MAX`,
+        // so a sum that saturates is out of bounds for `.get()`.
+        let end = start.saturating_add($ingredient.length.0);
 
         // Return a coordinate tuple used for safe slicing (e.g., via .get()).
         (start, end)
@@ -566,7 +570,7 @@ macro_rules! impl_numeric_parser {
                 ingredient: &$crate::ingredient::Ingredient,
             ) -> Result<$crate::ingredient_value::IngredientValue, $crate::error::RecipeError> {
                 let start = ingredient.offset.0;
-                let end = start + $size;
+                let end = start.saturating_add($size);
 
                 // SITUATIONAL AWARENESS: Verify memory safety before access.
                 let bytes = data

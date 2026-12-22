@@ -70,7 +70,8 @@ impl IngredientParser for ArrayParser {
             None
         };
 
-        let mut array_results = Vec::with_capacity(num_elements);
+        // `num_elements` is a claim; reserve no more than the data can hold.
+        let mut array_results = Vec::with_capacity(num_elements.min(data.len() / child_size));
 
         for i in 0..num_elements {
             //             let start = ingredient.offset.0 + i * child_size;

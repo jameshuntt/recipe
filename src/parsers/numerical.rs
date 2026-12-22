@@ -123,7 +123,7 @@ mod tests {
         let data = &[0x01]; // too short
         let ing = ingredient(0, 2, Endianness::Little);
         let err = parser.parse(data, &ing).unwrap_err();
-        matches!(err, RecipeError::OutOfBounds);
+        assert!(matches!(err, RecipeError::OutOfBounds));
     }
 
     #[test]
@@ -132,7 +132,7 @@ mod tests {
         let data = &[0x00, 0x00, 0x00, 0x00];
         let ing = ingredient(0, 3, Endianness::Big); // mismatch
         let err = parser.parse(data, &ing).unwrap_err();
-        matches!(err, RecipeError::InvalidLength);
+        assert!(matches!(err, RecipeError::InvalidLength));
     }
 
     #[test]
