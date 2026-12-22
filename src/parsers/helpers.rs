@@ -46,6 +46,11 @@ pub fn calculate_bounds(data: &[u8], ingredient: &Ingredient) -> RecipeResult<(u
     Ok((start, end))
 }
 
+/// The bytes from a struct ingredient's offset on: what the offsets of its children count from.
+pub(crate) fn struct_bytes<'d>(data: &'d [u8], ingredient: &Ingredient) -> RecipeResult<&'d [u8]> {
+    data.get(ingredient.offset.0..).ok_or(RecipeError::OutOfBounds)
+}
+
 /// The core recursive dispatcher for populating the results map.
 /// 
 /// This function acts as the bridge between the `ParserRegistry` and the 
@@ -101,10 +106,11 @@ pub fn parse_packet(data: &[u8], config: &Config) -> PacketResult {
         // Validation: Ensure the entry value is actually a container (struct).
         let child_ingredients = entry.value.children.as_ref()
             .ok_or(RecipeError::InvalidConfig("No child ingredients defined for struct".to_string()))?;
+        let entry_data = struct_bytes(data, &entry.value)?;
 
         for child in child_ingredients {
             // Recurse into the table with the child's specific name as the prefix.
-            parse_table(data, child, &child.name, &mut results)?;
+            parse_table(entry_data, child, &child.name, &mut results)?;
         }
     }
     
