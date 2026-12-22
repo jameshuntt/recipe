@@ -34,7 +34,7 @@ pub mod parsers;
 
 pub mod safe_slice;
 
-#[cfg(feature = "unsigned")]
+#[cfg(all(feature = "unsigned", feature = "float", feature = "composite"))]
 pub mod payload;
 
 pub mod types;

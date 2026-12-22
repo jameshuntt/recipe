@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "composite")]
 use std::collections::HashMap;
 #[cfg(feature = "network")]
 use std::net::{Ipv4Addr, Ipv6Addr};

@@ -2,6 +2,7 @@
 // Numerical parsers (u8-u64, i8-i64, f32-f64) are considered the
 // foundational "Ingredients" of the engine.
 pub mod numerical;
+#[cfg(any(feature = "signed", feature = "unsigned", feature = "float"))]
 pub use numerical::*;
 
 // --- Container Parsers ---
