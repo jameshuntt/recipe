@@ -32,12 +32,11 @@ pub mod parser_registry;
 
 pub mod parsers;
 
-#[cfg(feature = "composite")]
 pub mod loss;
 
 pub mod safe_slice;
 
-#[cfg(feature = "unsigned")]
+#[cfg(all(feature = "unsigned", feature = "float", feature = "composite"))]
 pub mod payload;
 
 pub mod types;

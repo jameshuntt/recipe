@@ -1,5 +1,7 @@
 //! `Ingredient::offset` is relative to the parent container, for a struct as for
 //! every other format.
+#![cfg(all(feature = "unsigned", feature = "composite"))]
+
 use recipe::config::Endianness;
 use recipe::error::RecipeError;
 use recipe::ingredient::Ingredient;

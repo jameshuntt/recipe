@@ -1,4 +1,6 @@
 //! Reading stays permissive; what it passes over can be asked for.
+#![cfg(all(feature = "unsigned", feature = "composite"))]
+
 use recipe::ingredient::Ingredient;
 use recipe::ingredient_builder::IngredientBuilder;
 use recipe::ingredient_value::IngredientValue as V;

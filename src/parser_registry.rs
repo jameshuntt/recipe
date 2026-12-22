@@ -39,10 +39,15 @@ impl ParserRegistry {
 
         // --- Core Protocol Parsers ---
         register_parsers!(parsers,
-            "array" => ArrayParser,
-            "struct" => StructParser,
             "binary" => BinaryParser,
             "string" => StringParser,
+        );
+
+        // --- Containers ---
+        #[cfg(feature = "composite")]
+        register_parsers!(parsers,
+            "array" => ArrayParser,
+            "struct" => StructParser,
         );
 
         // --- Signed Numeric Jurisdiction ---
