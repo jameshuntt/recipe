@@ -22,6 +22,7 @@ signed = []     # Enables i8 through i64 parsers
 unsigned = []   # Enables u8 through u64 parsers
 float = []      # Enables f32 and f64 (IEEE 754) parsers
 composite = []  # Enables Struct and Array recursive parsers
+# None needs another. `payload` is there with unsigned, float and composite together.
 
 [dependencies]
 # Serialization/Deserialization for the Ingredient blueprints

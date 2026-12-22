@@ -55,7 +55,9 @@ pub struct Body {
 /// to the location of a value without scanning the entire stream (O(1) access).
 #[derive(Deserialize, Serialize, Debug)]
 pub struct Entry {
-    /// The absolute or relative displacement where this specific entry begins.
+    /// Where this entry begins. A note for the reader of the config: no parser of this
+    /// crate adds it to anything. `value` is placed by its own offset, from the start of
+    /// the data.
     pub offset: Offset,
     /// Localized temporal metadata for this specific entry.
     pub timestamp: Ingredient,

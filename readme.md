@@ -57,14 +57,25 @@ assert_eq!(value.as_u64(), Some(&42));
 
 ---
 
+## Reading strictly
+
+`parse` is permissive: it passes over bytes that nothing describes and replaces text that is not UTF-8.
+`Ingredient::losses` lists what the value does not show of the input, and `Ingredient::parse_lossless`
+refuses input that has any.
+
+---
+
 ## 🛠️ Feature Flags
 
 RECIPE is highly modular. Enable only what your environment requires to minimize the binary footprint:
 
 * **`signed` / `unsigned`**: Standard integer support (i8-i64, u8-u64).
 * **`float`**: IEEE 754 support (f32, f64).
-* **`network`**: `Ipv4`, `Ipv6`, and `MacAddress` support.
+* **`network`**: `Ipv4`, `Ipv6`, and `MacAddress` support. `MacParser` has no format name of its own.
 * **`composite`**: Support for `Struct` and `Array` recursive types.
+
+All are on by default, and every set of them builds. `string`, `binary` and strict parsing need none.
+`payload` is there with `unsigned`, `float` and `composite` together.
 
 ---
 
