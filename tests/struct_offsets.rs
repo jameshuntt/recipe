@@ -9,15 +9,28 @@ use recipe::ingredient_value::IngredientValue as V;
 use recipe::types::{Length, Offset};
 
 fn leaf(name: &str, offset: usize) -> Ingredient {
-    IngredientBuilder::new().name(name).offset_bytes(offset).length_bytes(1).format("u8").build()
+    IngredientBuilder::new()
+        .name(name)
+        .offset_bytes(offset)
+        .length_bytes(1)
+        .format("u8")
+        .build()
 }
 fn packet(pair: Ingredient) -> Ingredient {
-    IngredientBuilder::new().name("packet").offset_bytes(0).length_bytes(3).format("struct")
-        .children(vec![leaf("first", 0), pair]).build()
+    IngredientBuilder::new()
+        .name("packet")
+        .offset_bytes(0)
+        .length_bytes(3)
+        .format("struct")
+        .children(vec![leaf("first", 0), pair])
+        .build()
 }
 fn read(declaration: &Ingredient, data: &[u8]) -> (V, V) {
     let value = declaration.parse(data).unwrap();
-    let pair = value.as_struct().unwrap()["pair"].as_struct().unwrap().clone();
+    let pair = value.as_struct().unwrap()["pair"]
+        .as_struct()
+        .unwrap()
+        .clone();
     (pair["a"].clone(), pair["b"].clone())
 }
 

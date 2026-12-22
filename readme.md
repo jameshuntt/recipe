@@ -63,8 +63,11 @@ RECIPE is highly modular. Enable only what your environment requires to minimize
 
 * **`signed` / `unsigned`**: Standard integer support (i8-i64, u8-u64).
 * **`float`**: IEEE 754 support (f32, f64).
-* **`network`**: `Ipv4`, `Ipv6`, and `MacAddress` support.
+* **`network`**: `Ipv4`, `Ipv6`, and `MacAddress` support. `MacParser` has no format name of its own.
 * **`composite`**: Support for `Struct` and `Array` recursive types.
+
+All are on by default, and every set of them builds. `string` and `binary` need none.
+`payload` is there with `unsigned`, `float` and `composite` together.
 
 ---
 

@@ -32,17 +32,28 @@ pub struct Ingredient {
     pub name: String,
 
     /// The physical starting point of this ingredient relative to its parent container.
+    ///
+    /// In 0.1 that is not so for a `struct`: its own offset is not looked at, and the offsets of its
+    /// children count from the start of the data, or, in an `array`, from the start of the element.
+    /// Write them that way here. From 0.2 on they count from the struct.
+    ///
+    /// `Offset::default()` is 1, not 0. In a literal, write `offset: Offset(0)`.
     pub offset: Offset,
 
     /// The expected spatial extent of the data in bytes.
+    ///
+    /// A number or an address has to have the length of its type. Of a `struct` it is not
+    /// checked against the children; of an `array` it gives the number of elements if
+    /// `num_elements` does not.
     pub length: Length,
 
     /// The lookup key used to select the appropriate `IngredientParser` from the Registry.
     /// Example: "u32", "ipv4", "custom_protocol_header".
     pub format: String,
 
-    /// A defensive boundary guard. If the data stream suggests a length
-    /// greater than this, the engine will trigger a jurisdictional violation.
+    /// A defensive boundary guard for `string` and `binary`: no more bytes than this are
+    /// read, however long `length` is, and the rest is passed over without an error. The other
+    /// formats do not look at it.
     pub max_length: Option<Length>,
 
     /// RECURSIVE LENSING:
@@ -57,8 +68,8 @@ pub struct Ingredient {
     /// The iteration count for repeating segments.
     pub num_elements: Option<usize>,
 
-    /// A fallback value to be used if the lensing operation fails but
-    /// the protocol allows for non-critical "missing" data.
+    /// A fallback value for data that may be missing. For the code around the parser: no
+    /// parser of this crate puts it in, and data that is missing is an error.
     pub default: Option<IngredientValue>,
 
     /// The bit-order policy applied during numeric reconstruction.

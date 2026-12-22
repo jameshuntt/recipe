@@ -1,6 +1,6 @@
 [package]
 name = "recipe"
-version = "0.1.4"
+version = "0.1.5"
 edition = "2024"
 rust-version = "1.85"
 
@@ -9,6 +9,7 @@ description = "Dynamic binary composition and low level manifest orchestration. 
 
 authors = ["James Hunt <james@1o.business>"]
 repository = "https://github.com/jameshuntt/recipe"
+readme = "readme.md"
 
 [features]
 # The 'default' set includes all stable parsers. 
@@ -22,6 +23,7 @@ signed = []     # Enables i8 through i64 parsers
 unsigned = []   # Enables u8 through u64 parsers
 float = []      # Enables f32 and f64 (IEEE 754) parsers
 composite = []  # Enables Struct and Array recursive parsers
+# None needs another. `payload` is there with unsigned, float and composite together.
 
 [dependencies]
 # Serialization/Deserialization for the Ingredient blueprints
