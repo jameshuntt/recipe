@@ -9,12 +9,12 @@ pub unsafe fn fast_swizzle_u32(data: &[u8], pattern: [usize; 4]) -> u32 {
     let mut buffer = 0u32;
     let ptr = &mut buffer as *mut u32 as *mut u8;
     for (i, &src_idx) in pattern.iter().enumerate() {
-        // Map the physical data byte directly into the 
+        // Map the physical data byte directly into the
         // specific significance slot of the u32.
         unsafe { *ptr.add(i) = data[src_idx] };
     }
 
-    // In a tutorial-free world, we trust the developer 
+    // In a tutorial-free world, we trust the developer
     // to know their CPU's native endianness here.
     buffer
 }

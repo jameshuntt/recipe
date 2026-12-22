@@ -1,15 +1,15 @@
-use serde::{Deserialize, Serialize};
 use crate::error::RecipeError;
+use serde::{Deserialize, Serialize};
 
 /// A domain-specific primitive representing the spatial extent of a data segment.
 ///
-/// `Length` acts as a semantic guard, preventing the accidental mixing of raw 
-/// integers with memory-sensitive offset and size calculations. 
+/// `Length` acts as a semantic guard, preventing the accidental mixing of raw
+/// integers with memory-sensitive offset and size calculations.
 ///
 /// ### Architectural Role
 /// In the `RECIPE` ecosystem, this structure defines the 'Viewport' size of a Lens.
-/// By using `#[repr(transparent)]`, we ensure that this safety wrapper has zero 
-/// runtime overhead compared to a raw `usize`, while providing compile-time 
+/// By using `#[repr(transparent)]`, we ensure that this safety wrapper has zero
+/// runtime overhead compared to a raw `usize`, while providing compile-time
 /// boundary enforcement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize)]
 #[repr(transparent)]
@@ -18,7 +18,7 @@ pub struct Length(pub usize);
 impl Length {
     /// Returns `true` if the length represents a null/empty segment.
     ///
-    /// Useful for early-exit logic in parsers where zero-length ingredients 
+    /// Useful for early-exit logic in parsers where zero-length ingredients
     /// do not require a memory slice operation.
     #[inline]
     pub fn is_zero(&self) -> bool {
