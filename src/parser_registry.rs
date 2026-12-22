@@ -20,6 +20,13 @@ pub struct ParserRegistry {
     parsers: HashMap<String, Box<ParserTrait>>,
 }
 
+impl Default for ParserRegistry {
+    /// The same as [`new`](Self::new): every parser of the enabled features.
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ParserRegistry {
     /// Constructs a new Registry and populates it with enabled parsing capabilities.
     ///

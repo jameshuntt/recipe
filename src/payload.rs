@@ -113,7 +113,7 @@ fn test_payload_from_ingredients() {
         "body.entries".to_string(),
         IngredientValue::Array(vec![IngredientValue::Struct(HashMap::from([
             ("id".into(), IngredientValue::U32(1)),
-            ("value".into(), IngredientValue::F32(3.14)),
+            ("value".into(), IngredientValue::F32(1.25)),
             ("label".into(), IngredientValue::String("first".into())),
         ]))]),
     );

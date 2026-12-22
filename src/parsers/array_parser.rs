@@ -168,7 +168,7 @@ mod tests {
 
     #[test]
     fn test_array_parser_multi_field_struct() {
-        let parser = ArrayParser::default();
+        let parser = ArrayParser;
 
         // Define a struct: { id: u8 (off 0), value: u16 (off 1) }
         // Total size: 3 bytes (if packed)
@@ -228,7 +228,7 @@ mod tests {
 
     #[test]
     fn test_array_parser_multi_field_struct_2() {
-        let parser = ArrayParser::default();
+        let parser = ArrayParser;
 
         let child_id = Ingredient {
             name: "id".to_string(),
@@ -307,7 +307,7 @@ mod recursion_safety_tests {
             ..Default::default()
         };
 
-        let err = ArrayParser::default().parse(&[0], &ingredient).unwrap_err();
+        let err = ArrayParser.parse(&[0], &ingredient).unwrap_err();
         match err {
             RecipeError::InvalidConfig(message) => {
                 assert!(message.contains("child_size"));
