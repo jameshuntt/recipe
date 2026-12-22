@@ -88,7 +88,7 @@ fn a_struct_past_the_end_is_refused() {
 }
 
 /// Handing a struct its own bytes is what `ParserRegistry::parse` is for. It does
-/// not look at the offset, before and after 0.1.5.
+/// not look at the offset, before and after 0.2.0.
 #[test]
 fn the_parser_itself_is_given_the_bytes_of_the_struct() {
     let pair = group("pair", 7, 1, vec![leaf("a", "u8", 0, 1)]);

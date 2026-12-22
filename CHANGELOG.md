@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.5 (unreleased)
+## 0.2.0 (unreleased)
+
+0.1.5, and a correction that changes values: where the children of a struct are read. no item is removed and no signature changes, so a crate that has to change something still compiles. read "who notices" before moving to it.
 
 ### a struct reads its own bytes
 
@@ -8,7 +10,7 @@
 - the change is in `ParserRegistry::parse_ingredient`, which `Ingredient::parse`, `parse_table` and both container parsers go through, so structs in structs and in array elements are right as well. `parse_packet` had the same mistake for its entries.
 - `ParserRegistry::parse("struct", data, ..)` and `StructParser::parse` are as they were: they are handed the struct's own bytes.
 
-**who notices.** nothing changes for a struct at offset 0. a struct at another offset gives other values than in 0.1.4. two kinds of declaration may have got the right values from the old behaviour and have to be changed:
+**who notices.** nothing changes for a struct at offset 0. a struct at another offset gives other values than in 0.1. two kinds of declaration may have got the right values from the old behaviour and have to be changed:
 
 - children whose offsets were counted from the start of the data to make up for it. count them from the struct.
 - a struct written as a literal with `..Default::default()` and no `offset`. `Offset::default()` is 1, which did not matter for a struct before. write `offset: Offset(0)`, or use `IngredientBuilder`, where it is 0.
@@ -19,6 +21,20 @@ no published crate that depends on this one has either.
 
 - new: `Ingredient::losses(data)` lists what the parsed value does not show (bytes that no field reads, text that is not UTF-8, a field that another of the same name replaces), and `Ingredient::parse_lossless(data)` refuses input that has any. `parse` is as permissive as before.
 - new: `recipe::loss::Account`, for parsers above this crate.
+
+### the rest
+
+- the documentation says what an offset counts from.
+
+### proof
+
+- `cargo test`: the tests of 0.1.5 without the 4 that hold on to the old offsets, and 5 in tests/nested_struct_offsets.rs, 7 in losses.rs and 3 in offsets_reference.rs. four of the five offset tests fail on 0.1.
+- offsets_reference.rs reads 3,771 nested declarations, each on every length of input from 0 to 9, a second time with code of its own, and compares.
+- a crate with declarations written for 0.1.4 passes its 4 tests with 0.1.4 and 0.1.5. with 0.2.0 it compiles, and 3 of the 4 fail: one with other values and no error, two with `OutOfBounds` or other values. that is why this is not 0.1.6.
+
+## 0.1.5 (unreleased)
+
+every declaration that 0.1.4 reads gives the same value. what changes are panics, a read outside a field, and builds that failed. the correction of where a struct's children are read is in 0.2.0, because it changes values.
 
 ### offsets and lengths that do not fit
 
@@ -37,11 +53,10 @@ no published crate that depends on this one has either.
 ### the rest
 
 - new: `Default` for `ParserRegistry` and `RecipeBuilder`, the same as `new()`.
-- the documentation says what an offset counts from. that of `max_length`, `default` and `Entry::offset` described things that no parser does.
+- the documentation of `max_length`, `default` and `Entry::offset` described things that no parser does. that of `offset` says what 0.1 does with a struct.
 - the source is formatted with rustfmt and clippy has nothing to say with warnings denied. CI asks for both.
 
 ### proof
 
-- `cargo test`: the 25 tests of 0.1.4, 5 in tests/nested_struct_offsets.rs, 7 in losses.rs, 7 in malformed.rs, 3 in offsets_reference.rs, 2 in features.rs and one in the documentation. four of the five offset tests fail on 0.1.4, and all seven in malformed.rs fail in a debug build without the change, one by aborting. two of the 25 computed whether an error was the right one and did not assert it; they do.
-- offsets_reference.rs reads 3,771 nested declarations, each on every length of input from 0 to 9, a second time with code of its own, and compares.
-- nothing public is removed or changed: the items of the rustdoc of 0.1.4, with their signatures, are all in this one.
+- `cargo test`: the 25 tests of 0.1.4, 7 in tests/malformed.rs, 2 in features.rs and 4 in struct_offsets.rs. the seven in malformed.rs fail in a debug build without the change, one by aborting. the four in struct_offsets.rs pass on 0.1.4 as well: they say that declarations written for it are read as they were. two of the 25 computed whether an error was the right one and did not assert it; they do.
+- `cargo semver-checks` against 0.1.4 finds no change that needs more than a patch.
