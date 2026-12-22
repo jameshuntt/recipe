@@ -9,6 +9,7 @@ description = "Dynamic binary composition and low level manifest orchestration. 
 
 authors = ["James Hunt <james@1o.business>"]
 repository = "https://github.com/jameshuntt/recipe"
+readme = "readme.md"
 
 [features]
 # The 'default' set includes all stable parsers. 

@@ -32,6 +32,7 @@ no published crate that depends on this one has either.
 
 - 28 of the 32 sets of features did not compile, `--no-default-features` among them. all do. `payload` needs `unsigned`, `float` and `composite`, and is there with these three; `U32SwizzleParser` needs `unsigned`. nothing changes with the default features.
 - CI builds every set.
+- `readme` is set in Cargo.toml: cargo looks for `README.md`, and the file is `readme.md`.
 
 ### the rest
 
