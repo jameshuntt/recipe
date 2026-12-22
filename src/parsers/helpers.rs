@@ -4,6 +4,7 @@ use crate::{
     ingredient::Ingredient,
     ingredient_value::IngredientValue,
     parser_registry::ParserRegistry,
+    safe_slice::safe_slice,
     types::{Length, PacketResult, RecipeResult},
 };
 use std::{collections::HashMap, sync::LazyLock};
@@ -19,7 +20,7 @@ pub static GLOBAL_REGISTRY: LazyLock<ParserRegistry> = LazyLock::new(ParserRegis
 pub fn parse_ipv4_basic(data: &[u8], offset: usize, length: usize) -> RecipeResult<String> {
     require_length_for!(length, 4, ipv4);
 
-    let octets = &data[offset..offset + length];
+    let octets = safe_slice(data, offset, length)?;
     Ok(octets
         .iter()
         .map(|b| b.to_string())
@@ -33,21 +34,20 @@ pub fn parse_ipv4_basic(data: &[u8], offset: usize, length: usize) -> RecipeResu
 /// It implements a "Clamp" mechanism: the end boundary is the minimum of
 /// the requested length and the `max_length` safety ceiling.
 /// It also performs an explicit check against the physical `data` length
-/// to prevent `OutOfBounds` panics.
+/// to prevent `OutOfBounds` panics. An end that no `usize` can say is `OutOfBounds` too.
 pub fn calculate_bounds(data: &[u8], ingredient: &Ingredient) -> RecipeResult<(usize, usize)> {
     let start = ingredient.offset.0;
 
     // Safety: Protect against 'Greedy' length definitions in the config.
-    let end = start
-        + ingredient
-            .length
-            .0
-            .min(ingredient.max_length.unwrap_or(Length(usize::MAX)).0);
+    let length = ingredient
+        .length
+        .0
+        .min(ingredient.max_length.unwrap_or(Length(usize::MAX)).0);
 
-    if end > data.len() {
-        return Err(RecipeError::OutOfBounds);
+    match start.checked_add(length) {
+        Some(end) if end <= data.len() => Ok((start, end)),
+        _ => Err(RecipeError::OutOfBounds),
     }
-    Ok((start, end))
 }
 
 /// The core recursive dispatcher for populating the results map.

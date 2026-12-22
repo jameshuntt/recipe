@@ -1,10 +1,7 @@
-#![allow(unused)]
-
 use crate::error::RecipeError;
 
+/// `length` bytes from `offset` on, or `OutOfBounds`.
 pub(crate) fn safe_slice(data: &[u8], offset: usize, length: usize) -> Result<&[u8], RecipeError> {
-    if offset + length > data.len() {
-        return Err(RecipeError::OutOfBounds);
-    }
-    Ok(&data[offset..offset + length])
+    let end = offset.checked_add(length).ok_or(RecipeError::OutOfBounds)?;
+    data.get(offset..end).ok_or(RecipeError::OutOfBounds)
 }
