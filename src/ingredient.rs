@@ -84,6 +84,10 @@ impl Ingredient {
     /// The check is iterative instead of recursive, so the validator itself cannot
     /// overflow the stack while inspecting a very deep schema.
     pub fn validate_tree_depth(&self, max_depth: usize) -> Result<(), RecipeError> {
+        // Nothing to go through: no list for it either.
+        if self.children.is_none() && self.format != "array" {
+            return Ok(());
+        }
         let mut stack = vec![(self, 0usize)];
 
         while let Some((node, depth)) = stack.pop() {
