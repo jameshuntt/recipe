@@ -28,19 +28,19 @@ use crate::traits::IngredientParser;
 /// - `Send`: Allows the parser to be moved across thread boundaries.
 /// - `Sync`: Allows multiple threads to access the parser simultaneously.
 ///
-/// This is critical for high-throughput environments (like your QUIC 
-/// or 500k LoC backend) where multiple packets are parsed in parallel 
+/// This is critical for high-throughput environments (like your QUIC
+/// or 500k LoC backend) where multiple packets are parsed in parallel
 /// using a shared Registry.
 pub type ParserTrait = dyn IngredientParser + Send + Sync;
 
-use std::collections::HashMap;
-use crate::ingredient_value::IngredientValue;
 use crate::error::RecipeError;
+use crate::ingredient_value::IngredientValue;
+use std::collections::HashMap;
 
 /// A standardized Result wrapper for the RECIPE ecosystem.
 ///
-/// Ensures that all operations within the crate converge on a 
-/// deterministic error domain (`RecipeError`), facilitating 
+/// Ensures that all operations within the crate converge on a
+/// deterministic error domain (`RecipeError`), facilitating
 /// simpler error propagation using the `?` operator.
 pub type RecipeResult<T> = Result<T, RecipeError>;
 
@@ -53,6 +53,6 @@ pub type PacketResult = RecipeResult<HashMap<String, IngredientValue>>;
 
 /// Represents the output of a single Ingredient extraction.
 ///
-/// Used by individual parsers within the registry to return a 
+/// Used by individual parsers within the registry to return a
 /// successfully coerced value or a specific jurisdictional error.
 pub type IngredientValueResult = RecipeResult<IngredientValue>;

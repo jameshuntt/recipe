@@ -3,14 +3,14 @@ use crate::{
     error::RecipeError,
     ingredient::Ingredient,
     ingredient_value::IngredientValue,
-    types::{Length, Offset, RecipeResult}
+    types::{Length, Offset, RecipeResult},
 };
 
 /// A fluent constructor for the `Ingredient` domain model.
 ///
 /// `IngredientBuilder` implements the Builder Pattern to provide a safe,
-/// incremental way to define jurisdictional boundaries. It ensures that 
-/// situational awareness properties (like endianness and max length) are 
+/// incremental way to define jurisdictional boundaries. It ensures that
+/// situational awareness properties (like endianness and max length) are
 /// correctly initialized before the "Recipe" is finalized.
 pub struct IngredientBuilder {
     name: String,
@@ -22,7 +22,7 @@ pub struct IngredientBuilder {
     child_size: Option<usize>,
     num_elements: Option<usize>,
     default: Option<IngredientValue>,
-    endianness: Endianness
+    endianness: Endianness,
 }
 
 impl Default for IngredientBuilder {
@@ -37,7 +37,7 @@ impl Default for IngredientBuilder {
             child_size: None,
             num_elements: None,
             default: None,
-            endianness: Endianness::Little
+            endianness: Endianness::Little,
         }
     }
 }
@@ -45,7 +45,7 @@ impl Default for IngredientBuilder {
 impl IngredientBuilder {
     /// Convenience method for setting the start boundary using raw primitives.
     ///
-    /// Transforms a `usize` into a type-safe `Offset`, maintaining the 
+    /// Transforms a `usize` into a type-safe `Offset`, maintaining the
     /// spatial jurisdiction of the resulting Lens.
     pub fn offset_bytes(self, offset: usize) -> Self {
         self.offset(Offset(offset))
@@ -53,7 +53,7 @@ impl IngredientBuilder {
 
     /// Convenience method for setting the spatial extent using raw primitives.
     ///
-    /// Ensures the builder remains ergonomic while enforcing the internal 
+    /// Ensures the builder remains ergonomic while enforcing the internal
     /// use of the `Length` safety wrapper.
     pub fn length_bytes(self, length: usize) -> Self {
         self.length(Length(length))
@@ -63,7 +63,7 @@ impl IngredientBuilder {
 impl IngredientBuilder {
     /// Initializes a blank-slate builder with safe defaults.
     ///
-    /// By default, the builder assumes a zero-offset, zero-length 
+    /// By default, the builder assumes a zero-offset, zero-length
     /// configuration with Little Endian bit-ordering.
     pub fn new() -> Self {
         IngredientBuilder {
@@ -76,7 +76,7 @@ impl IngredientBuilder {
             child_size: None,
             num_elements: None,
             default: None,
-            endianness: Endianness::Little
+            endianness: Endianness::Little,
         }
     }
 
@@ -149,7 +149,7 @@ impl IngredientBuilder {
         self
     }
 
-    /// Finalizes the construction, consuming the builder and returning 
+    /// Finalizes the construction, consuming the builder and returning
     /// a static `Ingredient` lens.
     pub fn build(self) -> Ingredient {
         Ingredient {
@@ -162,7 +162,7 @@ impl IngredientBuilder {
             child_size: self.child_size,
             num_elements: self.num_elements,
             default: self.default,
-            endianness: self.endianness
+            endianness: self.endianness,
         }
     }
 
@@ -170,18 +170,18 @@ impl IngredientBuilder {
     ///
     /// ### Validation Logic:
     /// - **Identity Check**: Ensures the ingredient has a name for result mapping.
-    /// - **Spatial Check**: Prevents the creation of zero-length lenses, which 
+    /// - **Spatial Check**: Prevents the creation of zero-length lenses, which
     ///   could lead to infinite loops or logic errors in parsers.
     pub fn validate(&self) -> RecipeResult<()> {
         if self.name.is_empty() {
             return Err(RecipeError::InvalidConfig(
-                "Ingredient name cannot be empty".to_string()
+                "Ingredient name cannot be empty".to_string(),
             ));
         }
 
         if self.length.0 == 0 {
             return Err(RecipeError::InvalidConfig(
-                "Ingredient length must be greater than zero".to_string()
+                "Ingredient length must be greater than zero".to_string(),
             ));
         }
 

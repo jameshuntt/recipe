@@ -1,55 +1,55 @@
 // -------------------------------------------------------------------------
 // SIGNED INTEGER PARSERS (i8 - i64)
 // -------------------------------------------------------------------------
-// Generated only when the "signed" feature is active. 
+// Generated only when the "signed" feature is active.
 // These handle 2's complement reconstruction via the macro.
 #[cfg(feature = "signed")]
-impl_simple_parser!(I8Parser, I8,  i8,  1);
+impl_simple_parser!(I8Parser, I8, i8, 1);
 #[cfg(feature = "signed")]
-impl_simple_parser!(I16Parser, I16,  i16,  2);
+impl_simple_parser!(I16Parser, I16, i16, 2);
 #[cfg(feature = "signed")]
-impl_simple_parser!(I32Parser, I32,  i32,  4);
+impl_simple_parser!(I32Parser, I32, i32, 4);
 #[cfg(feature = "signed")]
-impl_simple_parser!(I64Parser, I64,  i64,  8);
+impl_simple_parser!(I64Parser, I64, i64, 8);
 
 // -------------------------------------------------------------------------
 // UNSIGNED INTEGER PARSERS (u8 - u64)
 // -------------------------------------------------------------------------
-// Standard bit-stream primitives. Crucial for offsets, lengths, and 
+// Standard bit-stream primitives. Crucial for offsets, lengths, and
 // bit-flags in protocol headers.
 #[cfg(feature = "unsigned")]
-impl_simple_parser!(U8Parser, U8,  u8,  1);
+impl_simple_parser!(U8Parser, U8, u8, 1);
 #[cfg(feature = "unsigned")]
-impl_simple_parser!(U16Parser, U16,  u16,  2);
+impl_simple_parser!(U16Parser, U16, u16, 2);
 #[cfg(feature = "unsigned")]
-impl_simple_parser!(U32Parser, U32,  u32,  4);
+impl_simple_parser!(U32Parser, U32, u32, 4);
 #[cfg(feature = "unsigned")]
-impl_simple_parser!(U64Parser, U64,  u64,  8);
+impl_simple_parser!(U64Parser, U64, u64, 8);
 
 // -------------------------------------------------------------------------
 // FLOATING POINT PARSERS (f32 - f64)
 // -------------------------------------------------------------------------
-// Implements IEEE 754 reconstruction. These are vital for sensor 
+// Implements IEEE 754 reconstruction. These are vital for sensor
 // telemetry and physical coordinate data.
 #[cfg(feature = "float")]
-impl_simple_parser!(F32Parser, F32,  f32,  4);
+impl_simple_parser!(F32Parser, F32, f32, 4);
 #[cfg(feature = "float")]
-impl_simple_parser!(F64Parser, F64,  f64,  8);
+impl_simple_parser!(F64Parser, F64, f64, 8);
 
 #[cfg(feature = "unsigned")]
 #[cfg(test)]
 mod tests {
     use crate::{
-        config::{Endianness},
-        types::{Length, Offset},
+        config::Endianness,
+        error::RecipeError,
+        impl_simple_parser,
         ingredient::Ingredient,
         ingredient_value::IngredientValue,
         traits::IngredientParser,
-        error::RecipeError,
-        impl_simple_parser,
+        types::{Length, Offset},
     };
 
-    impl_simple_parser!(U8Parser,  U8,  u8,  1);
+    impl_simple_parser!(U8Parser, U8, u8, 1);
     impl_simple_parser!(U16Parser, U16, u16, 2);
     impl_simple_parser!(U32Parser, U32, u32, 4);
 
@@ -73,8 +73,8 @@ mod tests {
 
     /// VERIFICATION: Big vs Little Endian
     ///
-    /// These tests ensure that the bit-shuffling logic correctly handles 
-    /// multi-byte integers. 
+    /// These tests ensure that the bit-shuffling logic correctly handles
+    /// multi-byte integers.
     /// 0x1234 LE -> [0x34, 0x12]
     /// 0x1234 BE -> [0x12, 0x34]
     #[test]
@@ -115,8 +115,8 @@ mod tests {
 
     /// VERIFICATION: Jurisdictional Bounds
     ///
-    /// Ensures that the parser refuses to read past the end of the buffer 
-    /// (OutOfBounds) or interpret a slice that doesn't match the 
+    /// Ensures that the parser refuses to read past the end of the buffer
+    /// (OutOfBounds) or interpret a slice that doesn't match the
     /// required type width (InvalidLength).
     #[test]
     fn test_bounds_error() {
@@ -135,7 +135,6 @@ mod tests {
         let err = parser.parse(data, &ing).unwrap_err();
         matches!(err, RecipeError::InvalidLength);
     }
-
 
     #[test]
     fn test_u8_parser_success() {
@@ -200,4 +199,3 @@ mod tests {
         }
     }
 }
-

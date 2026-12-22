@@ -3,7 +3,7 @@ use crate::{
     ingredient::Ingredient,
     ingredient_value::IngredientValue,
     parsers::calculate_bounds,
-    traits::{CalculateBounds, IngredientParser}
+    traits::{CalculateBounds, IngredientParser},
 };
 
 /// The Opaque Payload Extractor.

@@ -1,11 +1,11 @@
 // --- Core Primitives ---
-// Numerical parsers (u8-u64, i8-i64, f32-f64) are considered the 
+// Numerical parsers (u8-u64, i8-i64, f32-f64) are considered the
 // foundational "Ingredients" of the engine.
 pub mod numerical;
 pub use numerical::*;
 
 // --- Container Parsers ---
-// These allow for hierarchical data structures. They are gated behind 
+// These allow for hierarchical data structures. They are gated behind
 // the "composite" feature to reduce complexity for flat-file parsers.
 #[cfg(feature = "composite")]
 pub mod array_parser;

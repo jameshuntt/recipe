@@ -1,16 +1,16 @@
 use crate::{
-    config::{Body, Config, Header, Entry},
-    types::{Length, MagicNumber, Offset},
+    config::{Body, Config, Entry, Header},
     error::RecipeError,
     ingredient::Ingredient,
     ingredient_builder::IngredientBuilder,
+    types::{Length, MagicNumber, Offset},
 };
 
 /// The Orchestrator for Protocol Schema Construction.
 ///
-/// `RecipeBuilder` manages the stateful assembly of a `Config`. It utilizes a 
-/// "Stage-Gate" approach, where a `Header` and `Body` are defined incrementally, 
-/// ensuring that complex nested structures (like repeating entries) are 
+/// `RecipeBuilder` manages the stateful assembly of a `Config`. It utilizes a
+/// "Stage-Gate" approach, where a `Header` and `Body` are defined incrementally,
+/// ensuring that complex nested structures (like repeating entries) are
 /// contextually valid before finalization.
 pub struct RecipeBuilder {
     header: Header,
@@ -23,7 +23,7 @@ pub struct RecipeBuilder {
 impl RecipeBuilder {
     /// Initializes a blank protocol template.
     ///
-    /// Sets up default spatial jurisdictions (Offset 0, Length 0) and 
+    /// Sets up default spatial jurisdictions (Offset 0, Length 0) and
     /// prepares the entry vector for population.
     pub fn new() -> Self {
         RecipeBuilder {
@@ -42,7 +42,7 @@ impl RecipeBuilder {
 
     /// Configures the Protocol Identity (The "Magic" header).
     ///
-    /// This defines the 'Signature' of the file/stream and the spatial 
+    /// This defines the 'Signature' of the file/stream and the spatial
     /// footprint of the metadata preamble.
     pub fn header(mut self, magic_number: &str, offset: usize, length: usize) -> Self {
         self.header = Header {
@@ -61,8 +61,8 @@ impl RecipeBuilder {
 
     /// STAGING GATE: Initiates a new repeating data unit.
     ///
-    /// In a 500k LoC system, packets often contain arrays of records. 
-    /// This method creates a "Sandbox" (the `current_entry`) where specific 
+    /// In a 500k LoC system, packets often contain arrays of records.
+    /// This method creates a "Sandbox" (the `current_entry`) where specific
     /// ingredients can be added before being committed to the main Body.
     pub fn new_entry(mut self, offset: usize) -> Result<Self, RecipeError> {
         self.current_entry = Some(Entry {
@@ -79,7 +79,9 @@ impl RecipeBuilder {
             entry.value = ingredient;
             Ok(self)
         } else {
-            Err(RecipeError::InvalidConfig("No current entry to add ingredient to".to_string()))
+            Err(RecipeError::InvalidConfig(
+                "No current entry to add ingredient to".to_string(),
+            ))
         }
     }
 
@@ -104,7 +106,9 @@ impl RecipeBuilder {
             self.body.entries.push(entry);
             Ok(self)
         } else {
-            Err(RecipeError::InvalidConfig("No current entry to add".to_string()))
+            Err(RecipeError::InvalidConfig(
+                "No current entry to add".to_string(),
+            ))
         }
     }
 
@@ -113,51 +117,63 @@ impl RecipeBuilder {
         self.body = Body { timestamp, entries };
         self
     }
-    
+
     /// GLOBAL INTEGRITY CHECK:
     /// Validates the entire blueprint for spatial and logical sanity.
     ///
     /// ### Validation Rigor:
     /// - **Identity**: Ensures the Magic Number is present.
-    /// - **Spatial Floor**: Ensures all critical components have a 
+    /// - **Spatial Floor**: Ensures all critical components have a
     ///   non-zero physical footprint (Length > 0).
     /// - **Deep Inspection**: Recursively checks every entry in the body
     ///   to prevent "Dead Zones" in the protocol lens.
     pub fn validate(&self) -> Result<(), RecipeError> {
         if self.header.magic_number.0.is_empty() {
-            return Err(RecipeError::InvalidConfig("Magic number cannot be empty".to_string()));
+            return Err(RecipeError::InvalidConfig(
+                "Magic number cannot be empty".to_string(),
+            ));
         }
         if self.header.length.0 == 0 {
-            return Err(RecipeError::InvalidConfig("Header length must be greater than zero".to_string()));
+            return Err(RecipeError::InvalidConfig(
+                "Header length must be greater than zero".to_string(),
+            ));
         }
         if self.body.timestamp.length.0 == 0 {
-            return Err(RecipeError::InvalidConfig("Timestamp length must be greater than zero".to_string()));
+            return Err(RecipeError::InvalidConfig(
+                "Timestamp length must be greater than zero".to_string(),
+            ));
         }
         for entry in &self.body.entries {
             if entry.timestamp.length.0 == 0 {
-                return Err(RecipeError::InvalidConfig("Entry timestamp length must be greater than zero".to_string()));
+                return Err(RecipeError::InvalidConfig(
+                    "Entry timestamp length must be greater than zero".to_string(),
+                ));
             }
             if entry.value.length.0 == 0 {
-                return Err(RecipeError::InvalidConfig("Entry value length must be greater than zero".to_string()));
+                return Err(RecipeError::InvalidConfig(
+                    "Entry value length must be greater than zero".to_string(),
+                ));
             }
         }
         Ok(())
     }
-    
+
     /// Maps a temporal ingredient to the entry currently in the staging area.
     pub fn timestamp_to_entry(mut self, timestamp: Ingredient) -> Result<Self, RecipeError> {
         if let Some(entry) = &mut self.current_entry {
             entry.timestamp = timestamp;
             Ok(self)
         } else {
-            Err(RecipeError::InvalidConfig("No current entry to add timestamp to".to_string()))
+            Err(RecipeError::InvalidConfig(
+                "No current entry to add timestamp to".to_string(),
+            ))
         }
     }
 
     /// Finalizes the Blueprint.
     ///
-    /// Consumes the builder, triggers a global `validate()`, and returns a 
-    /// ready-to-use `Config`. This is the final step before the schema 
+    /// Consumes the builder, triggers a global `validate()`, and returns a
+    /// ready-to-use `Config`. This is the final step before the schema
     /// is handed to the `ParserRegistry` for execution.
     pub fn build(self) -> Result<Config, RecipeError> {
         self.validate()?;
@@ -171,10 +187,7 @@ impl RecipeBuilder {
 #[cfg(test)]
 mod tests {
     use super::RecipeBuilder;
-    use crate::{
-        error::RecipeError,
-        ingredient_builder::IngredientBuilder
-    };
+    use crate::{error::RecipeError, ingredient_builder::IngredientBuilder};
 
     #[test]
     fn test_valid_config_build() {
@@ -270,5 +283,4 @@ mod tests {
         let result = builder.add_entry();
         assert!(result.is_err());
     }
-
 }

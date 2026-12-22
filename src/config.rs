@@ -1,8 +1,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
+    ingredient::Ingredient,
     types::{Length, MagicNumber, Offset},
-    ingredient::Ingredient
 };
 
 /// The Root Manifest of the RECIPE system.
@@ -37,7 +37,7 @@ pub struct Header {
 /// The Operational Payload Jurisdiction.
 ///
 /// This structure defines how the "Lenses" should be applied to the data segment
-/// following the header. It supports both flat metadata (timestamp) and 
+/// following the header. It supports both flat metadata (timestamp) and
 /// recursive or iterative data structures (entries).
 #[derive(Deserialize, Serialize, Debug)]
 pub struct Body {
@@ -50,8 +50,8 @@ pub struct Body {
 
 /// A localized "Micro-Lens" within a data stream.
 ///
-/// `Entry` represents a specific window of situational awareness. It defines 
-/// an offset-relative data point, allowing the engine to jump precisely 
+/// `Entry` represents a specific window of situational awareness. It defines
+/// an offset-relative data point, allowing the engine to jump precisely
 /// to the location of a value without scanning the entire stream (O(1) access).
 #[derive(Deserialize, Serialize, Debug)]
 pub struct Entry {
@@ -66,8 +66,8 @@ pub struct Entry {
 /// Defines the bit-ordering policy for numeric reconstruction.
 ///
 /// ### Deterministic State
-/// In high-assurance environments, mixed-endianness can lead to catastrophic 
-/// data corruption. This enum ensures that the "Lenses" apply the correct 
+/// In high-assurance environments, mixed-endianness can lead to catastrophic
+/// data corruption. This enum ensures that the "Lenses" apply the correct
 /// CPU-level bit-shuffling based on the protocol's definition.
 #[derive(Deserialize, Serialize, Debug, Clone, Default)]
 pub enum Endianness {
@@ -75,5 +75,5 @@ pub enum Endianness {
     #[default]
     Little,
     /// Standard for Network Byte Order (e.g., TCP/IP).
-    Big
+    Big,
 }
