@@ -91,5 +91,11 @@ When extending the framework, follow the **Macro-First Principle**:
 
 ## Releasing
 
-Bump `version` in Cargo.toml, add a dated `## <version> (YYYY-MM-DD)` entry to CHANGELOG.md, and push to
-`main`. CI (.github/workflows/ci.yml) runs the tests and clippy, then publishes that version to crates.io.
+1. Set `version` in Cargo.toml. In CHANGELOG.md give its entry a date: `## <version> (YYYY-MM-DD)`. Commit and push.
+   This publishes nothing, on `main` or on another branch.
+2. `git tag v<version> && git push origin v<version>` on that commit. **This publishes.** CI
+   (.github/workflows/ci.yml) runs the tests and clippy, compares the tag with Cargo.toml and CHANGELOG.md, and
+   publishes that version to crates.io.
+
+If it stops half way, choose "Re-run failed jobs": what is out already is skipped. Any commit can be tagged, so an older
+line is released from its own branch.
