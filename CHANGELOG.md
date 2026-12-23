@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.5 (unreleased)
+## 0.1.5 (2026-12-23)
 
 every declaration that 0.1.4 reads gives the same value. what changes are panics, a read outside a field, and builds that failed. the correction of where a struct's children are read is in 0.2.0, because it changes values.
 
