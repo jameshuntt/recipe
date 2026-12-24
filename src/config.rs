@@ -56,7 +56,8 @@ pub struct Body {
 #[derive(Deserialize, Serialize, Debug)]
 pub struct Entry {
     /// Where this entry begins. A note for the reader of the config: no parser of this
-    /// crate adds it to anything.
+    /// crate adds it to anything. `value` is placed by its own offset, from the start of
+    /// the data.
     pub offset: Offset,
     /// Localized temporal metadata for this specific entry.
     pub timestamp: Ingredient,

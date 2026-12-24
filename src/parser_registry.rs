@@ -108,10 +108,20 @@ impl ParserRegistry {
     ///
     /// Validates that the ingredient's requested format exists before
     /// attempting to execute the lens.
+    ///
+    /// The ingredient's offset counts from the start of `data`, for a struct
+    /// as for every other format. [`parse`](Self::parse) hands `data` to the
+    /// parser as it is, and `StructParser` takes it for the struct's own bytes.
     pub fn parse_ingredient(&self, data: &[u8], ing: &Ingredient) -> RecipeResult<IngredientValue> {
         ing.validate_tree_depth(crate::ingredient::DEFAULT_MAX_INGREDIENT_DEPTH)?;
 
         if self.contains(&ing.format) {
+            // The children of a struct are placed relative to the struct.
+            let data = if ing.format == "struct" {
+                struct_bytes(data, ing)?
+            } else {
+                data
+            };
             self.parse(&ing.format, data, ing)
         } else {
             Err(RecipeError::UnsupportedFormat(ing.format.to_string()))

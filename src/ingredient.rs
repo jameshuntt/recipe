@@ -33,9 +33,18 @@ pub struct Ingredient {
 
     /// The physical starting point of this ingredient relative to its parent container.
     ///
-    /// In 0.1 that is not so for a `struct`: its own offset is not looked at, and the offsets of its
-    /// children count from the start of the data, or, in an `array`, from the start of the element.
-    /// Write them that way here. From 0.2 on they count from the struct.
+    /// What is counted from where:
+    ///
+    /// | the ingredient | its offset counts from |
+    /// | --- | --- |
+    /// | is the one that is parsed | the start of the data |
+    /// | is a child of a `struct` | the start of that struct, which is its own offset |
+    /// | is a child of an `array` | the start of the element, which is the array's offset and `index * child_size` |
+    ///
+    /// So the place in the data is the sum of the offsets around it. What is in an element
+    /// cannot reach out of the element. What is in a struct can reach past the struct's
+    /// `length`, as far as the data goes. A place outside the data is
+    /// [`OutOfBounds`](RecipeError::OutOfBounds), also where the sum is no `usize`.
     ///
     /// `Offset::default()` is 1, not 0. In a literal, write `offset: Offset(0)`.
     pub offset: Offset,
@@ -52,8 +61,9 @@ pub struct Ingredient {
     pub format: String,
 
     /// A defensive boundary guard for `string` and `binary`: no more bytes than this are
-    /// read, however long `length` is, and the rest is passed over without an error. The other
-    /// formats do not look at it.
+    /// read, however long `length` is. It is not an error, and
+    /// [`losses`](Ingredient::losses) reports the bytes that were left. The other formats
+    /// do not look at it.
     pub max_length: Option<Length>,
 
     /// RECURSIVE LENSING:

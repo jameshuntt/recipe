@@ -36,7 +36,7 @@ fn a_feature_brings_its_formats() {
     }
 }
 
-/// Text and bytes need no feature.
+/// Text and bytes, strict and permissive, need no feature.
 #[test]
 fn without_any_feature() {
     let part = |format| {
@@ -53,4 +53,6 @@ fn without_any_feature() {
         V::Binary(vec![b'b', b'c'])
     );
     assert_eq!(part("string").parse(&data).unwrap(), V::String("bc".into()));
+    assert_eq!(part("string").losses(&data).unwrap()[0].bytes, 0..1);
+    assert!(part("string").parse_lossless(&data).is_err());
 }
