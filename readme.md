@@ -27,23 +27,29 @@ RECIPE utilizes a sophisticated macro-factory system:
 ## 🚀 Quick Start: Building a Lens
 
 ```rust
-// 1. Define your Ingredients using the Fluent Builder
-let timestamp = IngredientBuilder::new()
-    .name("body.timestamp")
-    .offset_bytes(0)
-    .length_bytes(8)
-    .format("u64")
-    .little_endian()
-    .build();
+use recipe::ingredient_builder::IngredientBuilder;
+use recipe::parser_registry::ParserRegistry;
 
-// 2. Register your capabilities via the feature-gated Registry
-let registry = ParserRegistry::new();
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // 1. Define your Ingredients using the Fluent Builder
+    let timestamp = IngredientBuilder::new()
+        .name("body.timestamp")
+        .offset_bytes(0)
+        .length_bytes(8)
+        .format("u64")
+        .little_endian()
+        .build();
 
-// 3. Execute the Lens against raw data
-let raw_data = [0x2A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
-let value = registry.parse_ingredient(&raw_data, &timestamp)?;
+    // 2. Register your capabilities via the feature-gated Registry
+    let registry = ParserRegistry::new();
 
-assert_eq!(value.as_u64(), Some(&42));
+    // 3. Execute the Lens against raw data
+    let raw_data = [0x2A, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00];
+    let value = registry.parse_ingredient(&raw_data, &timestamp)?;
+
+    assert_eq!(value.as_u64(), Some(&42));
+    Ok(())
+}
 ```
 
 ## 🛡️ Safety & Security Invariants
@@ -62,6 +68,18 @@ assert_eq!(value.as_u64(), Some(&42));
 `parse` is permissive: it passes over bytes that nothing describes and replaces text that is not UTF-8.
 `Ingredient::losses` lists what the value does not show of the input, and `Ingredient::parse_lossless`
 refuses input that has any.
+
+## Changing and writing
+
+This crate reads. To change a field of what a recipe reads, have the lengths that depend on it computed, and
+write the bytes again, use the `edit` module of [`recipe_writer`](https://crates.io/crates/recipe_writer) 0.3
+with the same declarations.
+
+## Coming from 0.1
+
+The children of a struct are read from the struct's own offset now, and not from the start of the data.
+[MIGRATION.md](https://github.com/jameshuntt/recipe/blob/main/MIGRATION.md) says which declarations have to
+change.
 
 ---
 

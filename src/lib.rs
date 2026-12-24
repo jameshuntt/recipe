@@ -62,6 +62,15 @@ pub mod parsers;
 
 pub mod loss;
 
+/// The examples in the readme and in MIGRATION.md are tests.
+#[cfg(all(doctest, feature = "unsigned", feature = "composite"))]
+mod documents {
+    #[doc = include_str!("../readme.md")]
+    struct Readme;
+    #[doc = include_str!("../MIGRATION.md")]
+    struct Migration;
+}
+
 pub mod safe_slice;
 
 #[cfg(all(feature = "unsigned", feature = "float", feature = "composite"))]
